@@ -16,11 +16,14 @@ class Book extends Model
         'published_year',
         'genre',
         'description',
-        'available'
+        'available',
+        'cover_image',
+        'copies'
     ];
 
     protected $casts = [
         'available' => 'boolean',
-        'published_year' => 'integer'
+        'published_year' => 'integer',
+        'copies' => 'integer'
     ];
 }

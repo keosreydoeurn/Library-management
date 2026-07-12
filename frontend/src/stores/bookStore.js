@@ -12,6 +12,8 @@ export const useBookStore = defineStore('books', () => {
   const searchQuery = ref('')
   const selectedGenre = ref('')
   const currentBook = ref(null)
+  const showForm = ref(false)
+  const isEditing = ref(false)
 
   // Getters
   const availableBooks = computed(() => {
@@ -53,7 +55,11 @@ export const useBookStore = defineStore('books', () => {
     error.value = null
     try {
       const response = await axios.get(`${API_URL}/books`)
-      books.value = response.data
+      const data = response.data
+      // API might return either an array OR { data: [...] } OR { books: [...] }
+      books.value = Array.isArray(data)
+        ? data
+        : (Array.isArray(data?.data) ? data.data : (Array.isArray(data?.books) ? data.books : []))
     } catch (err) {
       error.value = 'Failed to fetch books'
       console.error(err)
@@ -66,12 +72,30 @@ export const useBookStore = defineStore('books', () => {
     loading.value = true
     error.value = null
     try {
-      const response = await axios.post(`${API_URL}/books`, bookData)
-      books.value.push(response.data)
+      // Normalize types to match backend validation
+      const payload = {
+        ...bookData,
+        available:
+          bookData.available === true ||
+          bookData.available === 'true' ||
+          bookData.available === 1 ||
+          bookData.available === '1',
+        copies: Number(bookData.copies)
+      }
+
+      const response = await axios.post(`${API_URL}/books`, payload)
+
+      // Backend returns: { success, message, data } (201)
+      // Keep store consistent regardless of exact shape
+      const created = response.data?.data ?? response.data
+      books.value.push(created)
+
       return response.data
     } catch (err) {
-      error.value = 'Failed to add book'
-      console.error(err)
+      // Show backend validation errors if available
+      const backend = err?.response?.data
+      error.value = backend?.message || backend?.errors ? JSON.stringify(backend.errors || backend) : 'Failed to add book'
+      console.error(err?.response?.data || err)
       throw err
     } finally {
       loading.value = false
@@ -131,7 +155,26 @@ export const useBookStore = defineStore('books', () => {
     currentBook.value = book
   }
 
-  return {
+  function openAddForm() {
+    isEditing.value = false
+    currentBook.value = null
+    showForm.value = true
+  }
+
+  function openEditForm(book) {
+    isEditing.value = true
+    currentBook.value = book
+    showForm.value = true
+  }
+
+  function closeForm() {
+    showForm.value = false
+    isEditing.value = false
+    currentBook.value = null
+  }
+
+  return { 
+
     // State
     books,
     loading,
@@ -139,6 +182,8 @@ export const useBookStore = defineStore('books', () => {
     searchQuery,
     selectedGenre,
     currentBook,
+    showForm,
+    isEditing,
     
     // Getters
     availableBooks,
@@ -155,6 +200,9 @@ export const useBookStore = defineStore('books', () => {
     toggleAvailability,
     setSearchQuery,
     setSelectedGenre,
-    setCurrentBook
+    setCurrentBook,
+    openAddForm,
+    openEditForm,
+    closeForm
   }
 })

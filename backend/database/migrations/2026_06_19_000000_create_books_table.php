@@ -17,6 +17,8 @@ return new class extends Migration
             $table->string('genre');
             $table->text('description')->nullable();
             $table->boolean('available')->default(true);
+            $table->string('cover_image')->nullable();
+            $table->integer('copies')->default(1);
             $table->timestamps();
         });
     }

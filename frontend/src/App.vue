@@ -1,122 +1,55 @@
 <template>
-  <div id="app">
-    <header>
-      <h1>📚 Library Management System</h1>
-      <div class="header-actions">
-        <span>Total Books: {{ bookStore.totalBooks }}</span>
-        <button @click="showForm = !showForm" class="btn-add">
-          {{ showForm ? 'Close Form' : 'Add Book' }}
-        </button>
+  <div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-600 to-blue-800 text-white shadow-lg">
+      <div class="container mx-auto px-4 py-6">
+        <div class="flex flex-col md:flex-row items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <div class="p-2 bg-white/20 rounded-lg">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-2xl md:text-3xl font-bold">Library Management</h1>
+              <p class="text-sm text-blue-100">Manage your books efficiently</p>
+            </div>
+          </div>
+          
+          <div class="flex items-center space-x-4 mt-4 md:mt-0">
+            <div class="bg-white/10 px-4 py-2 rounded-lg text-sm">
+              <span class="font-semibold">{{ bookStore.totalBooks }}</span> Total Books
+            </div>
+            <div class="bg-white/10 px-4 py-2 rounded-lg text-sm">
+              <span class="font-semibold text-green-300">{{ bookStore.totalAvailable }}</span> Available
+            </div>
+            <div class="bg-white/10 px-4 py-2 rounded-lg text-sm">
+              <span class="font-semibold text-yellow-300">{{ bookStore.totalBorrowed }}</span> Borrowed
+            </div>
+          </div>
+        </div>
       </div>
     </header>
 
-    <main>
-      <BookForm 
-        v-if="showForm" 
-        :book="selectedBook"
-        @saved="onBookSaved"
-        @cancelled="onFormCancelled"
-      />
-      
-      <div class="borrowing-section">
-        <BorrowingManager />
-      </div>
-
-      <BookList 
-        @edit="onEditBook"
-        @delete="onDeleteBook"
-      />
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+      <BookList />
     </main>
+
+    <!-- Book Form Modal -->
+    <BookForm v-if="bookStore.showForm" />
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { onMounted } from 'vue'
 import { useBookStore } from './stores/bookStore'
 import BookList from './components/BookList.vue'
 import BookForm from './components/BookForm.vue'
-import BorrowingManager from './components/BorrowingManager.vue'
 
 const bookStore = useBookStore()
-const showForm = ref(false)
-const selectedBook = ref(null)
 
-const onEditBook = (book) => {
-  selectedBook.value = book
-  showForm.value = true
-}
-
-const onDeleteBook = (id) => {
-  bookStore.deleteBook(id)
-}
-
-const onBookSaved = () => {
-  showForm.value = false
-  selectedBook.value = null
-}
-
-const onFormCancelled = () => {
-  showForm.value = false
-  selectedBook.value = null
-}
+onMounted(() => {
+  bookStore.fetchBooks()
+})
 </script>
-
-<style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-  background: #f8f9fa;
-  color: #333;
-}
-
-#app {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
-}
-
-header {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  margin-bottom: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-header h1 {
-  color: #2c3e50;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.btn-add {
-  background: #007bff;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: background 0.2s;
-}
-
-.btn-add:hover {
-  background: #0056b3;
-}
-
-.borrowing-section {
-  margin: 20px 0;
-}
-</style>
